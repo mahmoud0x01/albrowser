@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Tab</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: #0D0D0D;
+    color: #FFFFFF;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Top Nav Bar */
+  .top-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 32px;
+    background: transparent;
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .logo-grid span {
+    background: #FF5C00;
+    border-radius: 3px;
+  }
+
+  /* Tab-style navigation row */
+  .nav-tabs {
+    display: flex;
+    gap: 0;
+    list-style: none;
+    background: transparent;
+    border-bottom: 1px solid #2A2A2C;
+    padding: 0;
+  }
+
+  .nav-tabs li {
+    position: relative;
+  }
+
+  .nav-tabs a {
+    display: inline-block;
+    color: #888;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 24px;
+    transition: color 0.2s, background 0.2s;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+  }
+
+  .nav-tabs a:hover {
+    color: #FFF;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .nav-tabs a.active {
+    color: #FF5C00;
+    border-bottom-color: #FF5C00;
+  }
+
+  .nav-profile {
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+  }
+
+  .nav-profile svg { fill: #888; transition: fill 0.2s; }
+  .nav-profile svg:hover { fill: #FF5C00; }
+
+  /* Hero Section */
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px 20px;
+  }
+
+  .temperature {
+    background: #FF5C00;
+    border-radius: 16px;
+    padding: 16px 32px;
+    margin-bottom: 32px;
+    text-align: center;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .temperature .temp-value {
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .temperature .city-name {
+    font-size: 12px;
+    font-weight: 500;
+    opacity: 0.85;
+    margin-top: 4px;
+  }
+
+  .city-selector {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-top: 8px;
+    background: #1A1A1B;
+    border: 1px solid #2A2A2C;
+    border-radius: 10px;
+    padding: 8px 0;
+    width: 220px;
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 100;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+
+  .city-selector.open { display: block; }
+
+  .city-selector input {
+    width: calc(100% - 16px);
+    margin: 4px 8px 8px;
+    background: #252527;
+    border: 1px solid #333;
+    border-radius: 6px;
+    color: #fff;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+  }
+  .city-selector input:focus { border-color: #FF5C00; }
+
+  .city-option {
+    padding: 8px 16px;
+    font-size: 13px;
+    color: #ccc;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .city-option:hover { background: #252527; color: #fff; }
+
+  /* Search Bar */
+  .search-container {
+    width: 100%;
+    max-width: 620px;
+    margin-bottom: 16px;
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    background: #1A1A1B;
+    border: 2px solid #FF5C00;
+    border-radius: 8px;
+    padding: 0 16px;
+    height: 48px;
+    transition: box-shadow 0.2s;
+  }
+
+  .search-box:focus-within {
+    box-shadow: 0 0 0 3px rgba(255, 92, 0, 0.25);
+  }
+
+  .search-box input {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: #888;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .search-box input::placeholder { color: #666; }
+
+  .search-box input:focus { color: #fff; }
+
+  .search-btn {
+    background: #FF5C00;
+    border: none;
+    border-radius: 6px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .search-btn:hover { background: #E65200; }
+
+  .search-btn svg { fill: #fff; width: 16px; height: 16px; }
+
+  /* Trending */
+  .trending {
+    width: 100%;
+    max-width: 620px;
+    background: #1A1A1B;
+    border-radius: 8px;
+    padding: 8px 0;
+    margin-bottom: 48px;
+  }
+
+  .trending-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .trending-item:hover { background: #252527; }
+
+  .trending-item span {
+    font-size: 13px;
+    color: #CCC;
+  }
+
+  .trending-item .trend-icon {
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid #444;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* News Section */
+  .news-section {
+    padding: 0 32px 48px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .news-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+
+  .news-title .highlight { color: #FF5C00; }
+
+  .news-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 20px;
+  }
+
+  .news-card {
+    background: #1A1A1B;
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .news-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+
+  .news-card img {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+  }
+
+  .news-card-body {
+    padding: 14px;
+  }
+
+  .news-card-category {
+    font-size: 11px;
+    color: #FF5C00;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .news-card-headline {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 8px;
+    color: #FFF;
+  }
+
+  .news-card-excerpt {
+    font-size: 12px;
+    color: #888;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 20px;
+    color: #444;
+    font-size: 11px;
+  }
+
+  /* Skeleton loaders */
+  @keyframes shimmer {
+    0% { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+  }
+  .skeleton .skel-img {
+    width: 100%;
+    height: 140px;
+    background: linear-gradient(90deg, #1A1A1B 25%, #252527 50%, #1A1A1B 75%);
+    background-size: 400px 100%;
+    animation: shimmer 1.5s infinite ease-in-out;
+  }
+  .skeleton .skel-line {
+    height: 12px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    background: linear-gradient(90deg, #1A1A1B 25%, #252527 50%, #1A1A1B 75%);
+    background-size: 400px 100%;
+    animation: shimmer 1.5s infinite ease-in-out;
+  }
+  .skeleton .w60, .skeleton-trend .w60 { width: 60%; }
+  .skeleton .w70, .skeleton-trend .w70 { width: 70%; }
+  .skeleton .w80, .skeleton-trend .w80 { width: 80%; }
+  .skeleton .w90, .skeleton-trend .w90 { width: 90%; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #0D0D0D; }
+  ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #555; }
+</style>
+</head>
+<body>
+
+<!-- Top Navigation -->
+<nav class="top-nav">
+  <div class="nav-logo">
+    <div class="logo-grid">
+      <span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+  <ul class="nav-tabs">
+    <li><a href="https://images.google.com" target="_top">images</a></li>
+    <li><a href="https://www.youtube.com" target="_top">videos</a></li>
+    <li><a href="https://maps.google.com" target="_top">maps</a></li>
+    <li><a href="https://weather.com" target="_top">weather</a></li>
+    <li><a href="https://www.google.com/search?q=calculator" target="_top">calculator</a></li>
+  </ul>
+  <div class="nav-profile" onclick="document.title='__PROFILE__'">
+    <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="temperature" onclick="toggleCitySelector(event)">
+    <div class="temp-value">--°</div>
+    <div class="city-name">Loading…</div>
+    <div class="city-selector" id="citySelector">
+      <input type="text" placeholder="Search city…" id="citySearch" onclick="event.stopPropagation()" oninput="filterCities(this.value)" />
+      <div id="cityList"></div>
+    </div>
+  </div>
+
+  <div class="search-container">
+    <form class="search-box" id="searchForm" action="https://www.google.com/search" method="get" target="_top">
+      <input type="text" name="q" placeholder="search on web" autocomplete="off" autofocus />
+      <button type="submit" class="search-btn">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      </button>
+    </form>
+  </div>
+
+  <!-- Trending (dynamically populated) -->
+  <div class="trending" id="trendingContainer">
+    <div class="trending-item skeleton-trend"><div class="skel-line w80" style="height:14px;"></div></div>
+    <div class="trending-item skeleton-trend"><div class="skel-line w60" style="height:14px;"></div></div>
+    <div class="trending-item skeleton-trend"><div class="skel-line w90" style="height:14px;"></div></div>
+    <div class="trending-item skeleton-trend"><div class="skel-line w70" style="height:14px;"></div></div>
+  </div>
+</section>
+
+<!-- News Section -->
+<section class="news-section">
+  <h2 class="news-title"><span class="highlight">News</span> from around the world.</h2>
+  <div class="news-grid" id="newsGrid">
+    <!-- Skeleton loaders while fetching -->
+    <div class="news-card skeleton"><div class="skel-img"></div><div class="news-card-body"><div class="skel-line w60"></div><div class="skel-line w90"></div><div class="skel-line w80"></div></div></div>
+    <div class="news-card skeleton"><div class="skel-img"></div><div class="news-card-body"><div class="skel-line w60"></div><div class="skel-line w90"></div><div class="skel-line w80"></div></div></div>
+    <div class="news-card skeleton"><div class="skel-img"></div><div class="news-card-body"><div class="skel-line w60"></div><div class="skel-line w90"></div><div class="skel-line w80"></div></div></div>
+    <div class="news-card skeleton"><div class="skel-img"></div><div class="news-card-body"><div class="skel-line w60"></div><div class="skel-line w90"></div><div class="skel-line w80"></div></div></div>
+  </div>
+</section>
+
+<div class="footer">version 1.1.0</div>
+
+<script>
+  function searchFor(query) {
+    window.top.location.href = 'https://www.google.com/search?q=' + encodeURIComponent(query);
+  }
+
+  // Helper: fetch with timeout
+  function fetchWithTimeout(url, ms = 5000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), ms);
+    return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(timer));
+  }
+
+  // --- Live News (Injected by Python Backend) ---
+  window.updateNews = function(articles) {
+    const grid = document.getElementById('newsGrid');
+    if (!articles || articles.length === 0) {
+      grid.innerHTML = `
+        <div style="grid-column: 1/-1; text-align:center; padding:40px; color:#555;">
+          <div style="font-size:32px; margin-bottom:12px;">📡</div>
+          <div style="color:#888; font-size:14px;">Loading news failed...</div>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = '';
+    articles.forEach(a => {
+      const card = document.createElement('div');
+      card.className = 'news-card';
+      card.onclick = () => { window.top.location.href = a.link; };
+      const safeTitle = (a.title || '').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+      card.innerHTML = `
+        ${a.img ? `<img src="${a.img}" alt="${a.source}" loading="lazy" onerror="this.style.display='none'" />` : '<div style="height:140px;background:linear-gradient(135deg,#1A1A1B,#252527);display:flex;align-items:center;justify-content:center;color:#333;font-size:28px;">📰</div>'}
+        <div class="news-card-body">
+          <div class="news-card-category">${a.source}</div>
+          <div class="news-card-headline">${safeTitle}</div>
+          <div class="news-card-excerpt">${a.desc}</div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  };
+
+  // --- Live Weather (Injected by Python Backend) ---
+  window.updateWeather = function(weather) {
+    const tempEl = document.querySelector('.temp-value');
+    const cityEl = document.querySelector('.city-name');
+    if (weather && weather.temperature !== undefined) {
+      tempEl.textContent = Math.round(weather.temperature) + '°';
+      if (weather.city) cityEl.textContent = weather.city;
+      else cityEl.textContent = '';
+    } else {
+      tempEl.textContent = '--°';
+      cityEl.textContent = 'Unavailable';
+    }
+  };
+
+  // --- City selector ---
+  window._cityList = [];
+
+  window.setCityList = function(cities) {
+    window._cityList = cities;
+    renderCities(cities);
+  };
+
+  function renderCities(cities) {
+    const container = document.getElementById('cityList');
+    container.innerHTML = '';
+    cities.forEach(c => {
+      const div = document.createElement('div');
+      div.className = 'city-option';
+      div.textContent = c.name;
+      div.onclick = function(e) {
+        e.stopPropagation();
+        document.getElementById('citySelector').classList.remove('open');
+        // Notify Python backend
+        if (window._onCitySelected) window._onCitySelected(c.name, c.lat, c.lon);
+      };
+      container.appendChild(div);
+    });
+  }
+
+  function toggleCitySelector(e) {
+    const sel = document.getElementById('citySelector');
+    sel.classList.toggle('open');
+    if (sel.classList.contains('open')) {
+      document.getElementById('citySearch').value = '';
+      renderCities(window._cityList);
+      setTimeout(() => document.getElementById('citySearch').focus(), 50);
+    }
+  }
+
+  function filterCities(query) {
+    const q = query.toLowerCase();
+    const filtered = window._cityList.filter(c => c.name.toLowerCase().includes(q));
+    renderCities(filtered);
+  }
+
+  // Close city selector when clicking outside
+  document.addEventListener('click', function(e) {
+    const sel = document.getElementById('citySelector');
+    if (sel && !sel.contains(e.target) && !e.target.closest('.temperature')) {
+      sel.classList.remove('open');
+    }
+  });
+
+  // --- Trending topics via Google Suggest (JSONP fallback for CORS) ---
+  async function fetchTrending() {
+    const container = document.getElementById('trendingContainer');
+    if (!container) return;
+
+    // Use JSONP to bypass CORS for Google suggest
+    function jsonpSuggest(query) {
+      return new Promise((resolve) => {
+        const cbName = '_gs_' + Math.random().toString(36).substr(2, 8);
+        const script = document.createElement('script');
+        window[cbName] = (data) => {
+          resolve(data[1] || []);
+          delete window[cbName];
+          script.remove();
+        };
+        script.src = `https://suggestqueries.google.com/complete/search?client=chrome&q=${encodeURIComponent(query)}&callback=${cbName}`;
+        script.onerror = () => { resolve([]); script.remove(); };
+        document.head.appendChild(script);
+        setTimeout(() => { if (window[cbName]) { resolve([]); delete window[cbName]; script.remove(); } }, 3000);
+      });
+    }
+
+    try {
+      const seeds = ['trending now', 'latest news', 'breaking today', 'top stories'];
+      const results = [];
+
+      const promises = seeds.map(q => jsonpSuggest(q));
+      const allSuggestions = await Promise.all(promises);
+
+      allSuggestions.forEach(arr => {
+        arr.slice(0, 2).forEach(s => {
+          if (!results.includes(s) && s.length > 3) results.push(s);
+        });
+      });
+
+      if (results.length > 0) {
+        container.innerHTML = '';
+        results.slice(0, 5).forEach(text => {
+          const item = document.createElement('div');
+          item.className = 'trending-item';
+          item.onclick = () => searchFor(text);
+          item.innerHTML = `
+            <span>${text}</span>
+            <div class="trend-icon">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="#666"><path d="M7 10l5 5 5-5z"/></svg>
+            </div>
+          `;
+          container.appendChild(item);
+        });
+      } else {
+        // Fallback: show generic quick links
+        container.innerHTML = '';
+        ['World News', 'Technology', 'Sports Today', 'Science', 'Entertainment'].forEach(text => {
+          const item = document.createElement('div');
+          item.className = 'trending-item';
+          item.onclick = () => searchFor(text);
+          item.innerHTML = `
+            <span>${text}</span>
+            <div class="trend-icon">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="#666"><path d="M7 10l5 5 5-5z"/></svg>
+            </div>
+          `;
+          container.appendChild(item);
+        });
+      }
+    } catch(e) {
+      // Fallback: generic quick links
+      container.innerHTML = '';
+      ['World News', 'Technology', 'Sports Today', 'Science', 'Entertainment'].forEach(text => {
+        const item = document.createElement('div');
+        item.className = 'trending-item';
+        item.onclick = () => searchFor(text);
+        item.innerHTML = `<span>${text}</span><div class="trend-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="#666"><path d="M7 10l5 5 5-5z"/></svg></div>`;
+        container.appendChild(item);
+      });
+    }
+  }
+
+  // Run on load — weather & news are injected by the Python backend
+  fetchTrending();
+</script>
+</body>
+</html>

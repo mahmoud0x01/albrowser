@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bookmark Manager</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0D0D0D;
+    color: #FFFFFF;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 24px;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .header h1 {
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .header h1 span { color: #FF5C00; }
+
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .search-bar input {
+    background: #1A1A1B;
+    border: 1px solid #2A2A2C;
+    border-radius: 8px;
+    color: #fff;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    width: 260px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-bar input:focus { border-color: #FF5C00; }
+
+  .tree {
+    margin-bottom: 24px;
+  }
+
+  .folder-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background 0.15s;
+    user-select: none;
+  }
+  .folder-header:hover { background: #1A1A1B; }
+
+  .folder-icon {
+    font-size: 16px;
+  }
+
+  .folder-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #FF9F0A;
+  }
+
+  .folder-count {
+    font-size: 11px;
+    color: #888;
+    margin-left: 4px;
+  }
+
+  .folder-chevron {
+    margin-left: auto;
+    color: #666;
+    font-size: 12px;
+    transition: transform 0.2s;
+  }
+  .folder-chevron.open { transform: rotate(90deg); }
+
+  .folder-children {
+    margin-left: 24px;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+
+  .bookmark-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .bookmark-row:hover { background: #1A1A1B; }
+
+  .bm-favicon {
+    font-size: 14px;
+    width: 18px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .bm-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .bm-title {
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bm-url {
+    font-size: 11px;
+    color: #888;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bm-actions {
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .bookmark-row:hover .bm-actions { opacity: 1; }
+
+  .bm-btn {
+    background: transparent;
+    border: none;
+    color: #888;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .bm-btn:hover { background: #252527; color: #FF5C00; }
+  .bm-btn.delete:hover { color: #FF5F57; background: rgba(255,95,87,0.15); }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #666;
+  }
+  .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  .add-folder-btn {
+    background: #1A1A1B;
+    border: 1px dashed #2A2A2C;
+    border-radius: 8px;
+    color: #888;
+    font-size: 13px;
+    padding: 10px 16px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: border-color 0.2s, color 0.2s;
+    font-family: 'Inter', sans-serif;
+    margin-top: 12px;
+  }
+  .add-folder-btn:hover { border-color: #FF5C00; color: #FF5C00; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #0D0D0D; }
+  ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #555; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1><span>Bookmarks</span> Manager</h1>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search bookmarks…" oninput="filterBookmarks(this.value)" />
+    </div>
+  </div>
+
+  <div id="bookmarkTree"></div>
+
+  <button class="add-folder-btn" onclick="addFolder()">
+    📁 Add Folder
+  </button>
+</div>
+
+<script>
+  // Data injected from Python backend
+  window._bookmarks = [];
+  window._folders = [
+    { name: "All Bookmarks", id: "all" }
+  ];
+
+  window.setBookmarks = function(bookmarks) {
+    window._bookmarks = bookmarks;
+    renderTree();
+  };
+
+  function renderTree(filterText) {
+    const tree = document.getElementById('bookmarkTree');
+    tree.innerHTML = '';
+    const q = (filterText || '').toLowerCase();
+
+    const filtered = q
+      ? window._bookmarks.filter(b =>
+          (b.title || '').toLowerCase().includes(q) ||
+          (b.url || '').toLowerCase().includes(q))
+      : window._bookmarks;
+
+    if (filtered.length === 0 && !q) {
+      tree.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">📑</div>
+          <p>No bookmarks yet. Press Ctrl+D to bookmark a page.</p>
+        </div>`;
+      return;
+    }
+
+    // Group by folder
+    const grouped = {};
+    filtered.forEach(b => {
+      const folder = b.folder || 'All Bookmarks';
+      if (!grouped[folder]) grouped[folder] = [];
+      grouped[folder].push(b);
+    });
+
+    for (const [folderName, items] of Object.entries(grouped)) {
+      const folderEl = document.createElement('div');
+      folderEl.className = 'tree';
+
+      const header = document.createElement('div');
+      header.className = 'folder-header';
+      header.innerHTML = `
+        <span class="folder-icon">📁</span>
+        <span class="folder-name">${folderName}</span>
+        <span class="folder-count">(${items.length})</span>
+        <span class="folder-chevron open">▶</span>
+      `;
+      folderEl.appendChild(header);
+
+      const children = document.createElement('div');
+      children.className = 'folder-children';
+      children.style.maxHeight = '2000px';
+
+      items.forEach(b => {
+        const row = document.createElement('div');
+        row.className = 'bookmark-row';
+        const domain = b.url ? b.url.split('//')[1]?.split('/')[0] || '' : '';
+        row.innerHTML = `
+          <span class="bm-favicon">🌐</span>
+          <div class="bm-info">
+            <div class="bm-title">${(b.title || '').replace(/</g, '&lt;')}</div>
+            <div class="bm-url">${domain}</div>
+          </div>
+          <div class="bm-actions">
+            <button class="bm-btn" onclick="event.stopPropagation(); openBookmark('${b.url}')">Open</button>
+            <button class="bm-btn delete" onclick="event.stopPropagation(); deleteBookmark('${b.url}')">Delete</button>
+          </div>
+        `;
+        row.onclick = () => openBookmark(b.url);
+        children.appendChild(row);
+      });
+
+      folderEl.appendChild(children);
+      tree.appendChild(folderEl);
+
+      // Toggle collapse
+      header.onclick = () => {
+        const chevron = header.querySelector('.folder-chevron');
+        const isOpen = chevron.classList.toggle('open');
+        children.style.maxHeight = isOpen ? '2000px' : '0';
+      };
+    }
+  }
+
+  function filterBookmarks(text) {
+    renderTree(text);
+  }
+
+  function openBookmark(url) {
+    window.top.location.href = url;
+  }
+
+  function deleteBookmark(url) {
+    document.title = '__BM_DELETE__' + url;
+  }
+
+  function addFolder() {
+    const name = prompt('Folder name:');
+    if (name && name.trim()) {
+      document.title = '__BM_FOLDER__' + name.trim();
+    }
+  }
+
+  // Initial render
+  renderTree();
+</script>
+</body>
+</html>
